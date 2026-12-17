@@ -6,6 +6,8 @@
   const proxyInput = document.getElementById("proxyUrl");
   const secretInput = document.getElementById("secret");
   const status = document.getElementById("status");
+  const wordsInput = document.getElementById("words");
+  const wordsStatus = document.getElementById("words-status");
 
   const MESSAGES = {
     bad_secret: "The proxy rejected the secret. Check it and try again.",
@@ -42,9 +44,10 @@
   }
 
   async function load() {
-    const stored = await chrome.storage.local.get(["proxyUrl", "secret"]);
+    const stored = await chrome.storage.local.get(["proxyUrl", "secret", "words"]);
     proxyInput.value = stored.proxyUrl || "";
     secretInput.value = stored.secret || "";
+    wordsInput.value = FixIt.words.formatList(stored.words);
 
     const commands = await chrome.commands.getAll();
     const command = commands.find((c) => c.name === "fix-selection");
@@ -83,6 +86,21 @@
     }
     if (reply && reply.ok) return setStatus("Connected. The proxy accepted the secret.", "fi-ok");
     setStatus(MESSAGES[reply && reply.error] || "The connection test failed.", "fi-error");
+  });
+
+  document.getElementById("save-words").addEventListener("click", async () => {
+    const list = FixIt.words.parseList(wordsInput.value);
+    try {
+      await chrome.storage.local.set({ words: list });
+      wordsInput.value = FixIt.words.formatList(list);
+      wordsStatus.className = "fi-msg fi-ok";
+      wordsStatus.textContent =
+        "Saved " + list.length + (list.length === 1 ? " word." : " words.") +
+        (list.length >= FixIt.words.MAX_ENTRIES ? " That is the most FixIt can keep." : "");
+    } catch (error) {
+      wordsStatus.className = "fi-msg fi-error";
+      wordsStatus.textContent = "Could not save the words.";
+    }
   });
 
   document.getElementById("change-shortcut").addEventListener("click", () => {

@@ -363,8 +363,30 @@
     autoClose(p, UNDO_MS);
   }
 
+  // The user kept an original word. The background script counts it and may add it to the list.
+  function learnFrom(segment, learned, p) {
+    const word = FixIt.words.singleWord(segment && segment.removed);
+    if (!word) return;
+    chrome.runtime.sendMessage({ type: "learn", word }).then(
+      (reply) => {
+        if (!reply || !reply.added) return;
+        learned.textContent = "FixIt will now keep \u201c" + word + "\u201d as written.";
+        learned.hidden = false;
+        reposition(p);
+      },
+      () => {}
+    );
+  }
+
   function showReview(css, target, p, diff, info, notice) {
-    const review = FixIt.ui.createReview(diff.segments);
+    // Changes to names and to the user's own words start out kept as written.
+    const held = FixIt.words.protectedIds(diff.segments, info && info.keep);
+    const learned = line("", "fi-note");
+    learned.hidden = true;
+    const review = FixIt.ui.createReview(diff.segments, undefined, undefined, {
+      initialRejected: held,
+      onReject: (segment) => learnFrom(segment, learned, p),
+    });
     const canReplace = target.kind !== "readonly";
 
     const nodes = [];
@@ -376,7 +398,17 @@
         "fi-note"
       )
     );
+    if (held.size) {
+      nodes.push(
+        line(
+          held.size + (held.size === 1 ? " change was" : " changes were") +
+            " kept as you wrote it (a name or one of your words). Click to use the fix.",
+          "fi-note"
+        )
+      );
+    }
     addNotes(nodes, info);
+    nodes.push(learned);
     nodes.push(review.element);
 
     const buttons = [];
@@ -423,9 +455,17 @@
     }
 
     if (target.kind !== "readonly" && FixIt.chunk.isShortText(target.text)) {
-      const applied = applyText(target, result.text);
+      // On the one-click path, changes to names and the user's own words are simply not applied.
+      const held = FixIt.words.protectedIds(diff.segments, result.keep);
+      const newText = held.size ? FixIt.diff.applyChoices(diff.segments, (id) => !held.has(id)) : result.text;
+      if (newText === target.text) {
+        setContent(p, [line("No mistakes found.", "fi-msg fi-ok")], [{ label: "Close", onClick: closePanel }]);
+        autoClose(p, 2500);
+        return;
+      }
+      const applied = applyText(target, newText);
       if (applied.ok) {
-        return showApplied(css, target, p, applied, target.text, result.text, result);
+        return showApplied(css, target, p, applied, target.text, newText, result);
       }
       return showReview(css, target, p, diff, result, "The text changed, so it could not be replaced. Copy the result instead.");
     }

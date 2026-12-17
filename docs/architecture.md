@@ -34,7 +34,7 @@ Run the sync after editing any original and before committing.
 
 ## Shared logic
 
-Three plain scripts in `shared/`. Each attaches itself to a global `FixIt` object, so the same file works as a web page script, an extension content script and a service worker import (`importScripts`).
+Plain scripts in `shared/`. Each attaches itself to a global `FixIt` object, so the same file works as a web page script, an extension content script and a service worker import (`importScripts`).
 
 | File | Namespace | Main functions |
 | --- | --- | --- |
@@ -42,6 +42,8 @@ Three plain scripts in `shared/`. Each attaches itself to a global `FixIt` objec
 | `diff.js` | `FixIt.diff` | `diffText(original, corrected)` returns segments, each `equal` or a `change` with an id, the removed words and the added words. `applyChoices(segments, accepted)` builds the final text from the accepted change ids. |
 | `cache.js` | `FixIt.cache` | `createCache(storage)` with `get`, `set`, `size` and `clear`, keeping the last 50 results. Storage adapters: `chromeStorageAdapter()` for the extension and `localStorageAdapter()` for the web app. |
 | `ui.js` | `FixIt.ui` | `createReview(segments)` builds the list of changes where a click keeps the original words, with `getText()` and `setAll(true)`. `copyText(text)` copies to the clipboard. `statusNotes({usedBackup, quota})` gives the small lines under a result (backup used, daily allowance left), `quotaNote`, `freshQuota` and `cleanQuota` support it. `errorInfo(code)` gives the message and whether to offer Retry or Open settings. Text is always inserted as plain text, never as HTML. Styles are in `extension/panel.css`. |
+
+| `words.js` | `FixIt.words` | The words to keep as written. `parseList(text)` and `formatList(list)` convert the settings box. `relevant(text, list)` picks the entries that appear in the text (whole words, ignoring case). `signature(entries)` is part of the cache key. `protectedIds(segments, keep)` returns the ids of changes that touch a listed word or rewrite a capitalized word in the middle of a sentence. `singleWord(removed)` and `noteRejection(state, word)` implement learning. |
 
 An extension can only load files inside its own folder, so `shared/` is copied into `extension/shared/` and `worker/public/shared/` when those apps are built. A sync script keeps the copies identical to the originals.
 
@@ -74,6 +76,12 @@ All files are in `worker/public/` and are served by the Worker's static-assets b
 | `shared/` | Copy of the shared scripts (`chunk`, `diff`, `cache`, `ui`). |
 
 Share flow: Android Share menu, then `POST /share-target`, then the service worker stores the text and redirects to `/?shared=1`, then `app.js` reads and removes the stored text, fills the box and cleans the address. The user taps Fix grammar.
+
+## Words to keep
+
+The list lives on each device: in `chrome.storage.local` (`words`, plus `wordHits` for learning) in the extension, and in `localStorage` (`fixit_words`, `fixit_word_hits`) in the Android app. For each part of the text, only the entries found in it are sent to the Worker as `keep`. The Worker cleans the list again, caps it at 200 entries of 60 characters and appends it to the system prompt as a JSON array described as data. The cache key is the text plus the signature of the entries sent, so a changed list never reuses an old result.
+
+After a reply, the page, popup or app compares the original and fixed text, asks `FixIt.words.protectedIds` which changes to hold back, and starts those as rejected in the review (`createReview` options `initialRejected` and `onReject`). The extension content script and popup report an `onReject` to the background script (message `learn`), which counts it and may extend the list.
 
 ## Daily allowance display
 

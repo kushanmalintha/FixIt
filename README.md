@@ -96,6 +96,10 @@ Copy it into a password manager. You will enter it in the proxy, in the extensio
 
 Pull the latest code, then run `wrangler deploy` again from the `worker` folder. For the extension, choose the reload button on its card in `chrome://extensions`, then reload any open pages. The Android app updates the next time it is opened with a connection.
 
+## Words to keep as written
+
+FixIt can leave names, brands and jargon exactly as you wrote them. Open the extension's settings (or the Android app's Settings) and type one word or phrase per line under **Words to keep as written**. FixIt also keeps a capitalized word in the middle of a sentence, which is probably a name, and adds a word to your list by itself when you keep it unchanged twice in a review. Each device has its own list. Deploy the Worker again (`wrangler deploy`) after updating, so it understands the list.
+
 ## Troubleshooting
 
 | What you see | What to do |
@@ -107,6 +111,8 @@ Pull the latest code, then run `wrangler deploy` again from the `worker` folder.
 | "The AI services failed." (502) | Every provider returned an error. Check the model names in `MODEL_CHAIN`, and the key names with `wrangler secret list`. Live logs: `wrangler tail`. |
 | Nothing happens when pressing Alt+Shift+G | Another extension may use that shortcut. Change it at `chrome://extensions/shortcuts`. On pages the browser protects (such as the Web Store), the toolbar icon shows a red "!". |
 | The extension stopped working after a reload | Reload the page you are on. Pages opened before the extension reloaded lose the connection. |
+| A name was changed anyway | Names at the start of a sentence can still be changed. Add the name to **Words to keep as written**, or keep it unchanged twice in a review and FixIt adds it for you. |
+| A real typo was left alone | A capitalized word in the middle of a sentence is treated as a name and kept as written. Click the change in the review to use the fix. |
 | Can't replace text in Google Docs or other canvas editors | These editors cannot be changed from outside. Use **Copy** in the panel and paste. |
 | FixIt is missing from the Android Share menu | The app must be installed first (Chrome menu, Install app). Some apps do not show Share for selected text: copy the text and use the **Paste** button in FixIt instead. |
 | The **Paste** button does nothing on Android | The browser refused clipboard access. Press and hold in the text box and choose Paste. |

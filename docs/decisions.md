@@ -37,6 +37,14 @@ Newest first. Each entry says what was decided and why.
 | Password fields are never read | Privacy |
 | A new shared file `shared/ui.js` holds the review display, copy and error messages | The extension panel, the popup and the Android app need identical behavior, so it is written once |
 | No icons in v1 for the extension | The browser shows a default letter icon. Icons can be added as polish. |
+| Words to keep are protected in three layers: model instructions, the user's list, and a guard applied after the reply | A prompt alone cannot be trusted, so the guard switches changes back even if the AI ignores the instruction |
+| Only list entries that appear in the text are sent to the proxy | Smaller prompts, and the whole list is never sent to the AI providers |
+| A capitalized word in the middle of a sentence is treated as a name, but not at the start of a sentence, line or list item | Names are the most common false fix. At a sentence start a capital proves nothing, so the list covers those. |
+| A fix that only changes capital letters is never held back | "the Store" to "the store" is a real fix and not a name change |
+| The list matches whole words and ignores case | "fixit" protects "FixIt" and "FIXIT", but not "fixits" |
+| Learning: the second time a user keeps the same original word in a review, it is added to the list | Needs no extra tap. The word can be removed in settings. Only single words are counted, and only review rejections, since Undo does not say which word was wrong. |
+| The list is stored per device and not synced | No account or storage on the Worker in v1. Syncing is a v2 idea. |
+| The cache key includes the entries that applied | Changing the list never reuses a result made with other words |
 | The daily allowance is read from Groq's response headers and passed to the apps, not counted by the Worker | No database or extra Cloudflare service, and the number is Groq's own. It is for the model that answered, so it understates the total, and nothing is shown when Gemini answers. Header names are from Groq's documentation and unverified until the first real request. |
 | The last known allowance is kept for 24 hours, and not stored with saved results | Fixes answered from saved results use no allowance, so the last number still holds. Groq's daily reset makes older numbers misleading. |
 | The Worker forwards `quota` only for Groq | Another provider's rate-limit headers would mean something different |

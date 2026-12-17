@@ -5,10 +5,10 @@
 // - Does the real work of a fix: checks the text, splits it into chunks, asks the proxy,
 //   remembers results, and puts the chunks back together.
 
-importScripts("shared/chunk.js", "shared/cache.js", "shared/ui.js");
+importScripts("shared/chunk.js", "shared/cache.js", "shared/ui.js", "shared/words.js");
 
 const MENU_ID = "fixit-fix";
-const INJECT_FILES = ["shared/chunk.js", "shared/diff.js", "shared/ui.js", "content.js"];
+const INJECT_FILES = ["shared/chunk.js", "shared/diff.js", "shared/ui.js", "shared/words.js", "content.js"];
 const REQUEST_TIMEOUT_MS = 45000; // the proxy may try four providers, 8 seconds each
 
 const cache = FixIt.cache.createCache(FixIt.cache.chromeStorageAdapter());
@@ -120,6 +120,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case "open-options":
         chrome.runtime.openOptionsPage();
         return { ok: true };
+      case "learn":
+        return learnWord(String(message.word || ""));
       case "clear-cache":
         await cache.clear();
         return { ok: true };
@@ -135,6 +137,23 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 async function getSettings() {
   const stored = await chrome.storage.local.get(["proxyUrl", "secret"]);
   return { proxyUrl: stored.proxyUrl || "", secret: stored.secret || "" };
+}
+
+// The words to keep as written, and how many times each one was kept in a review.
+async function getWordState() {
+  const stored = await chrome.storage.local.get(["words", "wordHits"]).catch(() => ({}));
+  return {
+    list: Array.isArray(stored.words) ? stored.words : [],
+    hits: stored.wordHits && typeof stored.wordHits === "object" ? stored.wordHits : {},
+  };
+}
+
+// The user kept an original word in a review. After two times it joins the list.
+async function learnWord(word) {
+  const state = await getWordState();
+  const next = FixIt.words.noteRejection(state, word);
+  await chrome.storage.local.set({ words: next.list, wordHits: next.hits });
+  return { ok: true, added: next.added };
 }
 
 // Only https addresses are accepted, plus localhost for testing. Only the origin is kept.
@@ -157,6 +176,7 @@ async function fixText(text) {
   const problem = FixIt.chunk.checkInput(text);
   if (problem) return { ok: false, error: problem };
 
+  const wordList = (await getWordState()).list;
   const parts = [];
   let usedBackup = false;
   let quota = null; // from the last fresh Groq answer in this fix
@@ -170,14 +190,18 @@ async function fixText(text) {
       continue;
     }
 
-    let result = await cache.get(body);
+    // Results made with other words to keep are not reused, so the cache key includes them.
+    const keepHere = FixIt.words.relevant(body, wordList);
+    const cacheKey = keepHere.length ? body + "\u0001" + FixIt.words.signature(keepHere) : body;
+
+    let result = await cache.get(cacheKey);
     if (!result) {
-      result = await callProxy(settings, body);
+      result = await callProxy(settings, body, keepHere);
       if (result.error) return { ok: false, error: result.error };
       freshCalls++;
       quota = result.provider === "groq" ? result.quota || null : null;
       // The allowance changes with every request, so it is not kept with the saved result.
-      await cache.set(body, { text: result.text, provider: result.provider, model: result.model });
+      await cache.set(cacheKey, { text: result.text, provider: result.provider, model: result.model });
     }
     if (result.provider === "gemini") usedBackup = true;
     parts.push(lead + result.text.trim() + trail);
@@ -191,10 +215,10 @@ async function fixText(text) {
     quota = FixIt.ui.freshQuota(saved && saved.quota);
   }
 
-  return { ok: true, text: parts.join(""), usedBackup, quota };
+  return { ok: true, text: parts.join(""), usedBackup, quota, keep: FixIt.words.relevant(text, wordList) };
 }
 
-async function callProxy(settings, text) {
+async function callProxy(settings, text, keep) {
   const base = normalizeBase(settings.proxyUrl);
   if (!base) return { error: "not_set_up" };
   if (!(await chrome.permissions.contains({ origins: [base + "/*"] }))) {
@@ -209,7 +233,7 @@ async function callProxy(settings, text) {
       method: "POST",
       signal: controller.signal,
       headers: { "content-type": "application/json", "x-app-secret": settings.secret },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(keep && keep.length ? { text, keep } : { text }),
     });
   } catch {
     return { error: "network" };

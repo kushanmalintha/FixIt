@@ -16,13 +16,17 @@
 
   // Shows the text with its changes marked. Every change starts accepted. Clicking a change
   // (or pressing Enter or Space on it) switches between the fix and the original words.
-  function createReview(segments, doc, onChange) {
+  //   options.initialRejected: ids of changes that start out kept as the user wrote them.
+  //   options.onReject(segment): called when the user switches a change to the original words.
+  function createReview(segments, doc, onChange, options) {
+    const opts = options || {};
     const d = doc || root.document;
     const element = d.createElement("div");
     element.className = "fi-review";
 
     const accepted = new Map(); // change id -> true when the fix is used
     const chips = new Map(); // change id -> its element
+    const bySegment = new Map(); // change id -> its segment
 
     function paint(id) {
       const chip = chips.get(id);
@@ -36,6 +40,7 @@
     function toggle(id) {
       accepted.set(id, !accepted.get(id));
       paint(id);
+      if (!accepted.get(id) && opts.onReject) opts.onReject(bySegment.get(id));
       if (onChange) onChange();
     }
 
@@ -72,7 +77,8 @@
         }
       });
 
-      accepted.set(id, true);
+      accepted.set(id, !(opts.initialRejected && opts.initialRejected.has(id)));
+      bySegment.set(id, seg);
       chips.set(id, chip);
       element.appendChild(chip);
       paint(id);

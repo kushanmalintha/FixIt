@@ -50,6 +50,17 @@
     </section>
 
     <section>
+      <h2>Words to keep as written</h2>
+      <p>Names, brands and jargon that FixIt must never change. One word or phrase per line. FixIt also adds a word here by itself after you keep it unchanged twice in a review.</p>
+      <label for="words">Your words</label>
+      <textarea id="words" rows="6" placeholder="Kushan&#10;FixIt&#10;Groq" autocomplete="off" spellcheck="false"></textarea>
+      <div class="fi-row">
+        <button id="save-words" class="fi-btn primary" type="button">Save words</button>
+      </div>
+      <div id="words-status" class="fi-msg" role="status"></div>
+    </section>
+
+    <section>
       <h2>Saved results</h2>
       <p>FixIt remembers your last 50 fixes on this device, so fixing the same text again is instant and uses no free quota.</p>
       <button id="clear-cache" class="fi-btn" type="button">Clear saved results</button>
@@ -58,7 +69,7 @@
 
     <section>
       <h2>Privacy</h2>
-      <p>Text you fix is sent to your FixIt proxy, which passes it to Groq, and to Google when the backup service is used. Google's free tier may use inputs to improve its products. Do not use FixIt on passwords, financial details or confidential documents.</p>
+      <p>Text you fix, and the entries of your word list that appear in it, are sent to your FixIt proxy, which passes them to Groq, and to Google when the backup service is used. Google's free tier may use inputs to improve its products. Do not use FixIt on passwords, financial details or confidential documents.</p>
     </section>
   </main>
 
@@ -66,6 +77,7 @@
   <script src="/shared/diff.js"></script>
   <script src="/shared/cache.js"></script>
   <script src="/shared/ui.js"></script>
+  <script src="/shared/words.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

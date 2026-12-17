@@ -19,6 +19,7 @@ FixIt corrects grammar, spelling and punctuation in selected text on Chrome, Edg
 - Installable web app (PWA) for Android Chrome, opened from the Share menu.
 - One Cloudflare Worker proxy that holds the keys and also serves the web app.
 - Groq as primary provider, Gemini as fallback.
+- A list of words to keep as written (names, brands, jargon), with automatic protection for names and learning from the user's choices.
 
 **Not in v1**
 
@@ -47,7 +48,7 @@ The proxy is one Cloudflare Worker with one action: take text, return corrected 
 | --- | --- |
 | Route | `POST /fix` |
 | Required header | `x-app-secret`, must equal the `APP_SECRET` secret |
-| Request body | `{"text": "..."}`, at most 6,000 characters |
+| Request body | `{"text": "...", "keep": ["Kushan", "FixIt"]}`. `text` is at most 6,000 characters. `keep` is optional: up to 200 terms of up to 60 characters, which must stay exactly as written. Unusable entries are dropped. |
 | Success (200) | `{"text": "corrected", "provider": "groq", "model": "...", "quota": {"remaining": 72, "limit": 100}}`. `quota` appears only when Groq answered and reported its daily request allowance. |
 | Errors | 400 empty text or bad JSON, 401 wrong secret, 405 wrong method, 413 too long, 429 every provider out of quota, 500 proxy not configured, 502 provider failure |
 | Connection check | `GET /ping` with the same header returns `{"ok": true}` and uses no AI quota. The Test connection buttons use it. |
@@ -112,6 +113,25 @@ The model returns the whole corrected text, and the app works out the changes it
 | No changes found | A short "No mistakes found" notice, and the text stays as it is. |
 
 Explanations for each change are off in v1 because they cost extra tokens.
+
+## Words to keep as written
+
+Names, brands and jargon that the AI wrongly "corrects" are protected in three layers. The first is automatic, the second is the manual list, and the third is the safety net applied after the AI answers.
+
+| Layer | Specification |
+| --- | --- |
+| Model instructions | The AI is told to leave names, brands, product names, technical terms, abbreviations and words from other languages alone, and to leave anything it is unsure about as it is. |
+| The user's list | Entered in the settings of the extension and the Android app, one word or phrase per line. Up to 200 entries of up to 60 characters. Matching is by whole word and ignores case. Only the entries that appear in the text are sent to the proxy, as "keep exactly as written". |
+| Names guard | After the reply, a change is switched back to the user's original wording when it alters part of a listed entry, or when it rewrites a capitalized word in the middle of a sentence (probably a name). A fix that only changes capital letters is allowed. In the review screen these changes start as "kept as you wrote it", and the user can click one to use the fix anyway. On the one-click path for short text, they are simply not applied. |
+| Learning | When the user switches a change back to the original word in a review, and the original is one plain word, it is counted. The second time, the word is added to the list and the panel says so. The user can edit or remove it in settings. |
+
+**Limits**
+
+- A capitalized word at the start of a sentence, line or list item is not treated as a name, because the app cannot tell it from an ordinary capital. The list covers these.
+- A capitalized misspelling in the middle of a sentence ("Pairs") is kept as written. This is the price of protecting names.
+- Learning only counts changes of one word. Two neighbouring changes are shown as one change ("have a" to "has an"), so they are not counted.
+- The list is stored on each device and is not shared between devices.
+- Saved results are tied to the exact text and to the entries that applied, so changing the list never reuses an old result.
 
 ## Chrome and Edge extension
 
@@ -231,6 +251,9 @@ fixit/
 | 5 | Simulate a 429 from the first Groq model | Next model used, user sees no message |
 | 6 | Simulate all three Groq models failing | Gemini used, "Fixed with backup service" shown |
 | 7 | Simulate every provider failing | "Daily free limit reached" message |
+| 7b | Add "Kushan" to the list and fix a sentence where the AI would change it | The name stays as written, and the review marks the change as kept. |
+| 7c | Fix text with a name in the middle of a sentence, with an empty list | The name stays as written. |
+| 7d | Keep the same original word unchanged in two separate reviews | The panel says FixIt will now keep it, and it appears in settings. |
 | 7a | Fix a sentence with Groq working | "About N of M fixes left today" appears. N drops by one after the next new fix, and stays the same when the same text is fixed again from saved results. |
 | 8 | Wrong secret | "Check your secret in settings" |
 | 9 | Text with a URL, a person's name and a code snippet | Those parts come back unchanged |

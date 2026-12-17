@@ -23,6 +23,7 @@ const SHELL = [
   "/shared/diff.js",
   "/shared/cache.js",
   "/shared/ui.js",
+  "/shared/words.js",
 ];
 
 self.addEventListener("install", (event) => {

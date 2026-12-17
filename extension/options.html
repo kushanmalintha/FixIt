@@ -25,6 +25,17 @@
     </section>
 
     <section>
+      <h2>Words to keep as written</h2>
+      <p>Names, brands and jargon that FixIt must never change. One word or phrase per line. FixIt also adds a word here by itself after you keep it unchanged twice in a review.</p>
+      <label for="words">Your words</label>
+      <textarea id="words" rows="6" placeholder="Kushan&#10;FixIt&#10;Groq" autocomplete="off" spellcheck="false"></textarea>
+      <div class="fi-row">
+        <button id="save-words" class="fi-btn primary" type="button">Save words</button>
+      </div>
+      <div id="words-status" class="fi-msg" role="status"></div>
+    </section>
+
+    <section>
       <h2>Shortcut</h2>
       <p>Current shortcut: <strong id="shortcut">...</strong></p>
       <button id="change-shortcut" class="fi-btn" type="button">Change shortcut</button>
@@ -39,10 +50,11 @@
 
     <section>
       <h2>Privacy</h2>
-      <p>Selected text is sent to your FixIt proxy, which passes it to Groq, and to Google when the backup service is used. Google's free tier may use inputs to improve its products. Do not use FixIt on passwords, financial details or confidential documents.</p>
+      <p>Selected text, and the entries of your word list that appear in it, are sent to your FixIt proxy, which passes them to Groq, and to Google when the backup service is used. Google's free tier may use inputs to improve its products. Do not use FixIt on passwords, financial details or confidential documents.</p>
     </section>
   </main>
 
+  <script src="shared/words.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

@@ -19,6 +19,8 @@ Last updated: 2026-12-17
 
 - Daily allowance display added: the Worker passes Groq's daily request allowance (`quota`) in the `/fix` reply, and the extension panel, popup and Android app show "About N of M fixes left today". Checked with temporary mocked scripts (not committed): header passthrough and edge cases, wording and warning level, the 24-hour rule, saved results, Gemini answering, long text, and the Android app. The extension panel's display was checked only by reading the code and a syntax check.
 
+- Words to keep as written added: new `shared/words.js`, the `keep` list in the Worker (with stronger "leave names and jargon alone" instructions), a settings box in the extension and the Android app, the names guard, and learning. Checked with temporary mocked scripts (not committed): list parsing and matching, the names guard (sentence starts, list items, capital-only fixes, multi-word entries), learning, the Worker's cleaning and prompt, the extension background (keep sent, cache key, learn message), the page panel on both the one-click and review paths, the popup, the settings pages and the Android app.
+
 ## Next
 
 1. End-of-build guidance with the owner (see below). All code steps are done.
@@ -63,6 +65,10 @@ When the application is finished, walk the owner through these steps in order, w
   - Alt+Shift+G may clash with another extension's shortcut. It can be changed on the browser's shortcuts page.
   - After Save or Test connection in settings, the browser shows a permission prompt for the proxy address. This is expected.
   - If the extension is reloaded while a page is open, reload that page before using FixIt on it.
+- Words to keep, things to watch during testing:
+  - Whether the AI follows the stronger instructions, and how often the names guard holds back a real typo (a capitalized misspelling in the middle of a sentence is kept as written).
+  - Names at the start of a sentence can still be changed. Add them to the list, or keep them twice in a review.
+  - The Worker must be redeployed (`wrangler deploy`) for the list and the new instructions to take effect.
 - Android things to watch during testing, because they could only be simulated here:
   - FixIt appears in the Share menu only after the app is installed (Chrome menu, Install app). Some apps do not offer Share for selected text.
   - The Paste button needs the browser's clipboard permission. If it is refused, press and hold in the text box and choose Paste.

@@ -12,6 +12,8 @@
 
   const SECRET_KEY = "fixit_secret";
   const QUOTA_KEY = "fixit_quota";
+  const WORDS_KEY = "fixit_words"; // the list, as a JSON array
+  const HITS_KEY = "fixit_word_hits"; // how often each original word was kept in a review
   const SHARE_CACHE = "fixit-share"; // must match sw.js
   const SHARE_KEY = "/__shared"; // must match sw.js
   const REQUEST_TIMEOUT_MS = 45000; // the proxy may try four providers, 8 seconds each
@@ -59,9 +61,45 @@
     }
   }
 
+  function getWordList() {
+    try {
+      const list = JSON.parse(localStorage.getItem(WORDS_KEY));
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveWordList(list) {
+    try {
+      localStorage.setItem(WORDS_KEY, JSON.stringify(list));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // The user kept an original word in a review. After two times it joins the list.
+  function learnWord(word) {
+    let hits = {};
+    try {
+      hits = JSON.parse(localStorage.getItem(HITS_KEY)) || {};
+    } catch (error) {
+      hits = {};
+    }
+    const next = FixIt.words.noteRejection({ list: getWordList(), hits }, word);
+    try {
+      localStorage.setItem(HITS_KEY, JSON.stringify(next.hits));
+    } catch (error) {
+      // Not worth failing for.
+    }
+    if (next.added) saveWordList(next.list);
+    return next.added;
+  }
+
   // ---------------------------------------------------------------- talking to the proxy
 
-  async function callProxy(secret, text) {
+  async function callProxy(secret, text, keep) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     let response;
@@ -70,7 +108,7 @@
         method: "POST",
         signal: controller.signal,
         headers: { "content-type": "application/json", "x-app-secret": secret },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify(keep && keep.length ? { text, keep } : { text }),
       });
     } catch (error) {
       return { error: "network" };
@@ -110,6 +148,7 @@
     if (problem) return { ok: false, error: problem };
 
     const chunks = FixIt.chunk.splitIntoChunks(text);
+    const wordList = getWordList();
     const parts = [];
     let usedBackup = false;
     let quota = null; // from the last fresh Groq answer in this fix
@@ -124,14 +163,18 @@
         continue;
       }
 
-      let reply = await cache.get(body);
+      // Results made with other words to keep are not reused, so the cache key includes them.
+      const keepHere = FixIt.words.relevant(body, wordList);
+      const cacheKey = keepHere.length ? body + "\u0001" + FixIt.words.signature(keepHere) : body;
+
+      let reply = await cache.get(cacheKey);
       if (!reply) {
-        reply = await callProxy(secret, body);
+        reply = await callProxy(secret, body, keepHere);
         if (reply.error) return { ok: false, error: reply.error };
         freshCalls++;
         quota = reply.provider === "groq" ? reply.quota || null : null;
         // The allowance changes with every request, so it is not kept with the saved result.
-        await cache.set(body, { text: reply.text, provider: reply.provider, model: reply.model });
+        await cache.set(cacheKey, { text: reply.text, provider: reply.provider, model: reply.model });
       }
       if (reply.provider === "gemini") usedBackup = true;
       parts.push(lead + reply.text.trim() + trail);
@@ -142,7 +185,7 @@
     } else {
       quota = loadSavedQuota();
     }
-    return { ok: true, text: parts.join(""), usedBackup, quota };
+    return { ok: true, text: parts.join(""), usedBackup, quota, keep: FixIt.words.relevant(text, wordList) };
   }
 
   // ---------------------------------------------------------------- main screen
@@ -184,14 +227,32 @@
       return;
     }
 
+    // Changes to names and to the user's own words start out kept as written.
+    const held = FixIt.words.protectedIds(diff.segments, reply.keep);
+
     const parts = [diff.changes + (diff.changes === 1 ? " change." : " changes.")];
     parts.push("Tap a change to keep your original words.");
+    if (held.size) {
+      parts.push(held.size + (held.size === 1 ? " change was" : " changes were") + " kept as you wrote it (a name or one of your words).");
+    }
     const notes = FixIt.ui.statusNotes(reply);
     for (const note of notes) parts.push(note.text);
     setStatus(parts.join(" "), "fi-note" + (notes.some((note) => note.warn) ? " fi-warn" : ""));
 
-    const review = FixIt.ui.createReview(diff.segments);
-    result.appendChild(review.element);
+    const learned = document.createElement("div");
+    learned.className = "fi-note";
+    learned.hidden = true;
+    const review = FixIt.ui.createReview(diff.segments, undefined, undefined, {
+      initialRejected: held,
+      onReject: (segment) => {
+        const word = FixIt.words.singleWord(segment && segment.removed);
+        if (word && learnWord(word)) {
+          learned.textContent = "FixIt will now keep \u201c" + word + "\u201d as written.";
+          learned.hidden = false;
+        }
+      },
+    });
+    result.append(learned, review.element);
 
     const buttons = [
       {
@@ -311,6 +372,21 @@
     }
   });
 
+  $("save-words").addEventListener("click", () => {
+    const list = FixIt.words.parseList($("words").value);
+    const status = $("words-status");
+    if (!saveWordList(list)) {
+      status.className = "fi-msg fi-error";
+      status.textContent = "Could not save on this device.";
+      return;
+    }
+    $("words").value = FixIt.words.formatList(list);
+    status.className = "fi-msg fi-ok";
+    status.textContent =
+      "Saved " + list.length + (list.length === 1 ? " word." : " words.") +
+      (list.length >= FixIt.words.MAX_ENTRIES ? " That is the most FixIt can keep." : "");
+  });
+
   $("clear-cache").addEventListener("click", async () => {
     await cache.clear();
     $("clear-status").textContent = "Saved results cleared.";
@@ -324,6 +400,8 @@
     $("screen-settings").hidden = !settings;
     if (settings) {
       $("secret").value = getSecret();
+      $("words").value = FixIt.words.formatList(getWordList());
+      $("words-status").textContent = "";
       $("proxy-address").textContent = location.origin;
       $("clear-status").textContent = "";
     }
