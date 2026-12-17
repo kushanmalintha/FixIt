@@ -21,6 +21,17 @@ Android web app (PWA) ───┘                                  (holds keys 
 
 No framework, no bundler, no database.
 
+## Keeping copies in step
+
+The extension and the Android app can each load files only from their own folder, so the shared scripts and `panel.css` exist as copies. The originals are `shared/*.js` and `extension/panel.css`. Never edit a copy.
+
+| Command | What it does |
+| --- | --- |
+| `node scripts/sync.js` | Copies the originals over `extension/shared/`, `worker/public/shared/` and `worker/public/panel.css` |
+| `node scripts/sync.js --check` | Changes nothing. Lists copies that differ and exits with 1 if any do |
+
+Run the sync after editing any original and before committing.
+
 ## Shared logic
 
 Three plain scripts in `shared/`. Each attaches itself to a global `FixIt` object, so the same file works as a web page script, an extension content script and a service worker import (`importScripts`).

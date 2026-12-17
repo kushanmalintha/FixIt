@@ -13,12 +13,14 @@ Last updated: 2026-12-17
 
 - Chrome and Edge extension written in `extension/` (manifest, background, content script, panel styles, toolbar popup, settings page), with a copy of `shared/`. Added `shared/ui.js` (review display, copy, error messages), which the extension and the Android app both use. Checked with temporary mocked scripts (not committed): the background logic, the page panel in a simulated page, and frame picking. It has not been run in a real browser yet.
 - Android web app written in `worker/public/`: `index.html`, `app.js`, `app.css`, `sw.js`, `manifest.json`, three icons, a copy of `extension/panel.css`, and a copy of `shared/` in `worker/public/shared/`. Checked with temporary mocked scripts (not committed): first launch and settings, fixing, review and copy, Share button, saved results, long text in chunks, every error message, no-mistakes message, shared-text pickup, connection test, paste, and the service worker's share handling and offline caching. It has not been run on a real phone yet.
+- Sync script `scripts/sync.js` written. `node scripts/sync.js` copies `shared/*.js` into `extension/shared/` and `worker/public/shared/`, and `extension/panel.css` into `worker/public/panel.css`. `node scripts/sync.js --check` only reports copies that differ. Checked by hand: it detects drift and a missing file, and repairs both.
 
 ## Next
 
-1. A small sync script so the copies of `shared/` and `extension/panel.css` never drift from the originals. Until then, after editing a file in `shared/`, copy it into `extension/shared/` and `worker/public/shared/` by hand, and copy `extension/panel.css` to `worker/public/panel.css`.
-2. README setup steps and troubleshooting.
-3. End-of-build guidance with the owner (see below).
+1. README setup steps and troubleshooting.
+2. End-of-build guidance with the owner (see below).
+
+Rule for edits: change only the originals (`shared/` and `extension/panel.css`), then run `node scripts/sync.js` before committing.
 
 Each step is proposed to the owner and approved before any code is written or committed.
 
