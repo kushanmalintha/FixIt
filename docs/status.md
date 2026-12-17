@@ -9,12 +9,13 @@ Last updated: 2026-12-17
 - Repository created, GitHub linked, write access confirmed.
 - Project docs and README added.
 - Worker proxy written: `worker/src/index.js`, `worker/wrangler.toml`, placeholder `worker/public/index.html`. Checked with a mocked run only (no real API calls, since no keys are available to the builder).
+- Shared logic written: `shared/chunk.js`, `shared/diff.js`, `shared/cache.js`. Checked with temporary scripts (not committed): chunks always rejoin to the original, the diff reconstructs both texts for any mix of accepted and rejected changes, and the cache keeps 50 entries.
 
 ## Next
 
-1. Shared logic: `shared/diff.js`, `shared/chunk.js`, `shared/cache.js`.
-2. Chrome and Edge extension.
-3. Android web app, served from the Worker (replaces the placeholder `worker/public/index.html`).
+1. Chrome and Edge extension. Includes copying `shared/` into the extension folder, since an extension can only load files inside its own folder.
+2. Android web app, served from the Worker (replaces the placeholder `worker/public/index.html`). Includes copying `shared/` into `worker/public/shared/`.
+3. A small sync script so the copies of `shared/` never drift from the originals.
 4. README setup steps and troubleshooting.
 5. End-of-build guidance with the owner (see below).
 

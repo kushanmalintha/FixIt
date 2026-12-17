@@ -22,3 +22,9 @@ Newest first. Each entry says what was decided and why.
 | Added `GET /ping` | The apps' Test connection buttons can check the secret without spending any AI quota |
 | Groq gpt-oss models are called with `reasoning_effort: "low"`, and retried without it on a 400 | Faster replies and fewer free-tier tokens used. The option is unverified, so the retry stops it from breaking the chain. |
 | A 429 is returned only when every provider failed with 429, otherwise 502 | The "daily limit reached" message should only appear when it is true |
+| Shared files are plain scripts that attach to a `FixIt` global, not ES modules | One file works unchanged as a web page script, an extension content script and a service worker import, with no build step |
+| Chunks always rejoin to the original text exactly, and leading and trailing whitespace is restored per chunk after the model replies | The model may trim or change edge whitespace, and long text must come back with its original paragraph breaks |
+| The diff splits text into words, whitespace and single punctuation marks, and merges two changes separated only by spaces | Per-word accept or reject stays precise, and "has a" to "have an" reads as one change |
+| Above 6 million comparison cells the diff shows the middle as one change | Protects phones from slow or memory-heavy comparisons on heavily rewritten text |
+| The cache compares the exact original text and keeps the 50 most recently used results | Simple and safe. A storage error never breaks a fix. |
+| The cache stores both the original and corrected text on the device | Needed to match repeat requests. Users can clear it in settings. |

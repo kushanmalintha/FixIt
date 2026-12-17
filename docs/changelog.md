@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-17 (third commit)
+
+- Added shared logic: `shared/chunk.js`, `shared/diff.js`, `shared/cache.js`.
+- Updated `docs/status.md`, `docs/decisions.md` and `docs/architecture.md`.
+
 ## 2026-12-17 (second commit)
 
 - Added the Worker proxy: `worker/src/index.js`, `worker/wrangler.toml`, placeholder `worker/public/index.html`.

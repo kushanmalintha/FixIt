@@ -21,6 +21,18 @@ Android web app (PWA) ───┘                                  (holds keys 
 
 No framework, no bundler, no database.
 
+## Shared logic
+
+Three plain scripts in `shared/`. Each attaches itself to a global `FixIt` object, so the same file works as a web page script, an extension content script and a service worker import (`importScripts`).
+
+| File | Namespace | Main functions |
+| --- | --- | --- |
+| `chunk.js` | `FixIt.chunk` | `splitIntoChunks(text)` splits at paragraph ends, then sentence ends, then words, and joining the chunks always gives the original text back. `edges(chunk)` separates leading and trailing whitespace so it can be restored after the fix. `checkInput(text)` returns `"empty"`, `"too_short"` or `null`. `isShortText(text)` is true for one or two sentences, which get the one-click fix. |
+| `diff.js` | `FixIt.diff` | `diffText(original, corrected)` returns segments, each `equal` or a `change` with an id, the removed words and the added words. `applyChoices(segments, accepted)` builds the final text from the accepted change ids. |
+| `cache.js` | `FixIt.cache` | `createCache(storage)` with `get`, `set`, `size` and `clear`, keeping the last 50 results. Storage adapters: `chromeStorageAdapter()` for the extension and `localStorageAdapter()` for the web app. |
+
+An extension can only load files inside its own folder, so `shared/` is copied into `extension/shared/` and `worker/public/shared/` when those apps are built. A sync script keeps the copies identical to the originals.
+
 ## Request flow
 
 1. The user selects text and triggers FixIt (shortcut, menu, or Share on Android).
