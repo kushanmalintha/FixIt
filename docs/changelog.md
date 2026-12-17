@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-17 (seventh commit)
+
+- Wrote the README setup steps (tools, keys, shared secret, deploy, extension, Android app, updating) and a troubleshooting table.
+- Updated `docs/status.md`.
+
 ## 2026-12-17 (sixth commit)
 
 - Added `scripts/sync.js`, which copies the shared scripts and `panel.css` to the places that need their own copy, with a `--check` mode.

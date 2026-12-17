@@ -15,10 +15,11 @@ Last updated: 2026-12-17
 - Android web app written in `worker/public/`: `index.html`, `app.js`, `app.css`, `sw.js`, `manifest.json`, three icons, a copy of `extension/panel.css`, and a copy of `shared/` in `worker/public/shared/`. Checked with temporary mocked scripts (not committed): first launch and settings, fixing, review and copy, Share button, saved results, long text in chunks, every error message, no-mistakes message, shared-text pickup, connection test, paste, and the service worker's share handling and offline caching. It has not been run on a real phone yet.
 - Sync script `scripts/sync.js` written. `node scripts/sync.js` copies `shared/*.js` into `extension/shared/` and `worker/public/shared/`, and `extension/panel.css` into `worker/public/panel.css`. `node scripts/sync.js --check` only reports copies that differ. Checked by hand: it detects drift and a missing file, and repairs both.
 
+- README setup steps and troubleshooting written: tools, keys, secret, deploy, extension and Android install, updating, and a table of messages and fixes. Commands were written from the code and Cloudflare's documented behavior, and have not been run against a real account.
+
 ## Next
 
-1. README setup steps and troubleshooting.
-2. End-of-build guidance with the owner (see below).
+1. End-of-build guidance with the owner (see below). All code steps are done.
 
 Rule for edits: change only the originals (`shared/` and `extension/panel.css`), then run `node scripts/sync.js` before committing.
 
