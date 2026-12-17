@@ -14,4 +14,4 @@ binding = "ASSETS"
 # Secrets are NOT stored here. Set them with `wrangler secret put`:
 #   APP_SECRET, GROQ_API_KEY, GEMINI_API_KEY
 [vars]
-MODEL_CHAIN = "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,groq:qwen/qwen3.8-27b,gemini:REPLACE_WITH_GEMINI_FLASH_MODEL"
+MODEL_CHAIN = "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,groq:qwen/qwen3.8-27b,gemini:gemini-3.8-flash"
