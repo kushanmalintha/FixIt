@@ -10,7 +10,7 @@ FixIt corrects grammar, spelling and punctuation in selected text. It runs on Ch
 
 ## Status
 
-Planning is done and the specification is in [docs/spec.md](docs/spec.md). The Worker proxy and the Chrome and Edge extension are written. The Android web app is next. See [docs/status.md](docs/status.md) for what is done and what is next.
+Planning is done and the specification is in [docs/spec.md](docs/spec.md). The Worker proxy, the Chrome and Edge extension and the Android web app are written. A sync script and setup steps are next. See [docs/status.md](docs/status.md) for what is done and what is next.
 
 ## Setup
 

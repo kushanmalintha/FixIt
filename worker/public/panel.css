@@ -1,0 +1,333 @@
+/* FixIt styles. Used by the page panel (inside a shadow root), the toolbar popup and the settings page. */
+
+:host,
+:root {
+  --fi-bg: #ffffff;
+  --fi-text: #1d2939;
+  --fi-muted: #667085;
+  --fi-border: #d0d5dd;
+  --fi-accent: #2563eb;
+  --fi-accent-text: #ffffff;
+  --fi-btn-bg: #f2f4f7;
+  --fi-btn-hover: #e4e7ec;
+  --fi-del-text: #b42318;
+  --fi-del-bg: #fee4e2;
+  --fi-ins-text: #05603a;
+  --fi-ins-bg: #d1fadf;
+  --fi-keep-bg: #fef0c7;
+  --fi-ok: #05603a;
+  --fi-error: #b42318;
+  --fi-warn: #93370d;
+  --fi-shadow: 0 8px 28px rgba(16, 24, 40, 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :host,
+  :root {
+    --fi-bg: #1d2939;
+    --fi-text: #f2f4f7;
+    --fi-muted: #98a2b3;
+    --fi-border: #475467;
+    --fi-accent: #528bff;
+    --fi-accent-text: #101828;
+    --fi-btn-bg: #344054;
+    --fi-btn-hover: #475467;
+    --fi-del-text: #fda29b;
+    --fi-del-bg: #55160c;
+    --fi-ins-text: #6ce9a6;
+    --fi-ins-bg: #054f31;
+    --fi-keep-bg: #4e1d09;
+    --fi-ok: #6ce9a6;
+    --fi-error: #fda29b;
+    --fi-warn: #fec84b;
+    --fi-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* ---------------------------------------------------------------- page panel */
+
+.fi-panel {
+  position: fixed;
+  box-sizing: border-box;
+  width: 380px;
+  max-width: calc(100vw - 16px);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fi-bg);
+  color: var(--fi-text);
+  border: 1px solid var(--fi-border);
+  border-radius: 10px;
+  box-shadow: var(--fi-shadow);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: left;
+}
+
+.fi-panel *,
+.fi-panel *::before,
+.fi-panel *::after {
+  box-sizing: border-box;
+}
+
+.fi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 0 14px;
+}
+
+.fi-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--fi-muted);
+  letter-spacing: 0.02em;
+}
+
+.fi-close {
+  border: 0;
+  background: transparent;
+  color: var(--fi-muted);
+  font-size: 20px;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.fi-close:hover {
+  background: var(--fi-btn-hover);
+}
+
+.fi-body {
+  padding: 6px 14px 10px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.fi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 12px;
+}
+
+.fi-actions:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- shared parts */
+
+.fi-btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border: 1px solid var(--fi-border);
+  border-radius: 6px;
+  background: var(--fi-btn-bg);
+  color: var(--fi-text);
+  cursor: pointer;
+}
+
+.fi-btn:hover {
+  background: var(--fi-btn-hover);
+}
+
+.fi-btn.primary {
+  background: var(--fi-accent);
+  border-color: var(--fi-accent);
+  color: var(--fi-accent-text);
+}
+
+.fi-btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+.fi-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.fi-msg {
+  margin: 2px 0;
+}
+
+.fi-ok {
+  color: var(--fi-ok);
+  font-weight: 600;
+}
+
+.fi-error {
+  color: var(--fi-error);
+}
+
+.fi-note {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--fi-muted);
+}
+
+.fi-warn {
+  color: var(--fi-warn);
+}
+
+.fi-busy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.fi-spin {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--fi-border);
+  border-top-color: var(--fi-accent);
+  border-radius: 50%;
+  animation: fi-rotate 0.8s linear infinite;
+}
+
+@keyframes fi-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------- review of changes */
+
+.fi-review {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  border: 1px solid var(--fi-border);
+  border-radius: 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+  line-height: 1.6;
+}
+
+.fi-change {
+  cursor: pointer;
+  border-radius: 3px;
+  outline-offset: 1px;
+}
+
+.fi-change:focus-visible {
+  outline: 2px solid var(--fi-accent);
+}
+
+.fi-del,
+.fi-ins {
+  text-decoration: none;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.fi-del + .fi-ins {
+  margin-left: 2px;
+}
+
+.fi-change.is-accepted .fi-del {
+  color: var(--fi-del-text);
+  background: var(--fi-del-bg);
+  text-decoration: line-through;
+}
+
+.fi-change.is-accepted .fi-ins {
+  color: var(--fi-ins-text);
+  background: var(--fi-ins-bg);
+}
+
+.fi-change.is-rejected .fi-del {
+  background: var(--fi-keep-bg);
+  text-decoration: none;
+}
+
+.fi-change.is-rejected .fi-ins {
+  color: var(--fi-muted);
+  text-decoration: line-through;
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- popup and settings pages */
+
+.fi-page {
+  margin: 0;
+  padding: 16px;
+  background: var(--fi-bg);
+  color: var(--fi-text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.fi-page h1 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.fi-page h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.fi-page section {
+  margin: 0 0 22px;
+}
+
+.fi-page label {
+  display: block;
+  margin: 10px 0 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.fi-page label.fi-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 10px;
+  font-weight: 400;
+}
+
+.fi-page input[type="url"],
+.fi-page input[type="password"],
+.fi-page input[type="text"],
+.fi-page textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--fi-text);
+  background: var(--fi-bg);
+  border: 1px solid var(--fi-border);
+  border-radius: 6px;
+}
+
+.fi-page textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.fi-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.fi-popup {
+  width: 400px;
+}
+
+.fi-settings {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.fi-page p {
+  margin: 0 0 10px;
+  color: var(--fi-muted);
+}
+
+.fi-page .fi-msg {
+  min-height: 20px;
+}

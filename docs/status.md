@@ -12,13 +12,13 @@ Last updated: 2026-12-17
 - Shared logic written: `shared/chunk.js`, `shared/diff.js`, `shared/cache.js`. Checked with temporary scripts (not committed): chunks always rejoin to the original, the diff reconstructs both texts for any mix of accepted and rejected changes, and the cache keeps 50 entries.
 
 - Chrome and Edge extension written in `extension/` (manifest, background, content script, panel styles, toolbar popup, settings page), with a copy of `shared/`. Added `shared/ui.js` (review display, copy, error messages), which the extension and the Android app both use. Checked with temporary mocked scripts (not committed): the background logic, the page panel in a simulated page, and frame picking. It has not been run in a real browser yet.
+- Android web app written in `worker/public/`: `index.html`, `app.js`, `app.css`, `sw.js`, `manifest.json`, three icons, a copy of `extension/panel.css`, and a copy of `shared/` in `worker/public/shared/`. Checked with temporary mocked scripts (not committed): first launch and settings, fixing, review and copy, Share button, saved results, long text in chunks, every error message, no-mistakes message, shared-text pickup, connection test, paste, and the service worker's share handling and offline caching. It has not been run on a real phone yet.
 
 ## Next
 
-1. Android web app, served from the Worker (replaces the placeholder `worker/public/index.html`). Includes copying `shared/` into `worker/public/shared/` and an `extension/panel.css` copy for styling.
-2. A small sync script so the copies of `shared/` never drift from the originals. Until then, after editing a file in `shared/`, copy it into `extension/shared/` by hand.
-4. README setup steps and troubleshooting.
-5. End-of-build guidance with the owner (see below).
+1. A small sync script so the copies of `shared/` and `extension/panel.css` never drift from the originals. Until then, after editing a file in `shared/`, copy it into `extension/shared/` and `worker/public/shared/` by hand, and copy `extension/panel.css` to `worker/public/panel.css`.
+2. README setup steps and troubleshooting.
+3. End-of-build guidance with the owner (see below).
 
 Each step is proposed to the owner and approved before any code is written or committed.
 
@@ -58,3 +58,8 @@ When the application is finished, walk the owner through these steps in order, w
   - Alt+Shift+G may clash with another extension's shortcut. It can be changed on the browser's shortcuts page.
   - After Save or Test connection in settings, the browser shows a permission prompt for the proxy address. This is expected.
   - If the extension is reloaded while a page is open, reload that page before using FixIt on it.
+- Android things to watch during testing, because they could only be simulated here:
+  - FixIt appears in the Share menu only after the app is installed (Chrome menu, Install app). Some apps do not offer Share for selected text.
+  - The Paste button needs the browser's clipboard permission. If it is refused, press and hold in the text box and choose Paste.
+  - After a new version is deployed, the app updates on the next open after a reload, because pages and scripts are fetched from the network first.
+  - If the app was installed before the Worker was deployed with the final files, remove it and install it again.

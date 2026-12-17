@@ -36,4 +36,12 @@ Newest first. Each entry says what was decided and why.
 | Undo uses the browser's own undo while the page has not been edited since, with a direct fallback for fields | Keeps Ctrl+Z working and avoids undoing the wrong thing after the user types |
 | Password fields are never read | Privacy |
 | A new shared file `shared/ui.js` holds the review display, copy and error messages | The extension panel, the popup and the Android app need identical behavior, so it is written once |
-| No icons in v1 | The browser shows a default letter icon. Icons can be added as polish. |
+| No icons in v1 for the extension | The browser shows a default letter icon. Icons can be added as polish. |
+| The Android app repeats the fix steps from `extension/background.js` in `worker/public/app.js` | The two run in different places (page versus extension background) with different storage and error paths. Keep them in step when changing either. |
+| The Share target uses POST, and the service worker hands the shared text to the page through the Cache API | A POST cannot be read by a static page. The service worker catches it, stores the text, and redirects to `/?shared=1`. Nothing is sent to the proxy until the user taps Fix. |
+| Shared text is not fixed automatically | Spends no quota until the user chooses, and lets the user edit first |
+| The web app manifest is named `manifest.json` | Served as a plain static file by the Worker, with no special content type needed |
+| Android shows the review screen for text of any length, with a Copy fixed text button | There is nothing to replace in the other app, so one-click replace does not apply |
+| A Share button appears in the result when the browser supports it | Lets the user send the fixed text straight to another app without copying |
+| Pages and scripts are fetched network first, with the cache as the offline fallback | Updates arrive as soon as the phone is online, and the screen still opens offline |
+| The app icons were generated (blue rounded square with a white check mark) | Placeholder artwork so the app is installable. Can be replaced with any 192 and 512 pixel PNGs. |

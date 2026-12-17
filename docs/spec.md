@@ -147,13 +147,13 @@ On Android the user selects text in any app, taps Share, chooses FixIt, and revi
 | --- | --- |
 | Delivered from | `GET /` on the same Worker, so there is no second site to host |
 | Installation | Open the Worker URL in Chrome for Android, then choose Install app or Add to Home screen |
-| Share target | The app registers as a share target for text, so it appears in the Share menu and opens with the shared text filled in |
-| Main screen | Text box, Fix button, result area |
+| Share target | The app registers as a share target for text (a POST to `/share-target`), so it appears in the Share menu and opens with the shared text filled in. It does not fix automatically: the user taps Fix grammar. |
+| Main screen | Text box, Fix grammar, Paste and Clear buttons, result area |
 | Result | Same review as the extension: changes marked in red and green, accept or reject each one, Accept all |
-| Main action | Copy fixed text. The user then pastes it over the original. |
+| Main action | Copy fixed text. The user then pastes it over the original. A Share button also appears when the browser supports it. |
 | First launch | Asks once for the shared secret, with a Test connection button. The proxy URL is the page's own address. |
 | Offline | The screen loads offline. Fixing needs a connection and shows "Can't reach the service" otherwise. |
-| Same rules as laptop | Word limits, chunking, one-click versus review, messages and the last-50 memory |
+| Same rules as laptop | Word limits, chunking, messages and the last-50 memory. Text of any length gets the review screen, since there is nothing to replace in place. |
 | Tested target | Chrome for Android |
 
 **Known limits**

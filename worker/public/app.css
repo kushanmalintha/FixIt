@@ -1,0 +1,61 @@
+/* FixIt Android web app: styles that only the app needs. Shared styles are in panel.css. */
+
+.fi-app {
+  max-width: 640px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.fi-app [hidden] {
+  display: none !important;
+}
+
+.fi-app header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.fi-app header h1 {
+  margin: 0;
+}
+
+.fi-app a.fi-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Comfortable touch targets */
+.fi-app .fi-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 15px;
+}
+
+.fi-app textarea {
+  min-height: 170px;
+  font-size: 16px;
+}
+
+.fi-app input[type="password"],
+.fi-app input[type="text"] {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.fi-app .fi-review {
+  max-height: none;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.fi-app .fi-note {
+  margin: 10px 0 6px;
+}
+
+.fi-app #result {
+  margin-top: 4px;
+}

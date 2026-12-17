@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-17 (fifth commit)
+
+- Added the Android web app in `worker/public/`: `index.html` (replaces the placeholder), `app.js`, `app.css`, `sw.js`, `manifest.json`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, a copy of `panel.css`, and a copy of the shared scripts in `worker/public/shared/`.
+- Updated `docs/status.md`, `docs/decisions.md`, `docs/architecture.md`, `docs/spec.md` and `README.md`.
+
 ## 2026-12-17 (fourth commit)
 
 - Added the Chrome and Edge extension in `extension/`: `manifest.json`, `background.js`, `content.js`, `panel.css`, `popup.html`, `popup.js`, `options.html`, `options.js`, and a copy of the shared files in `extension/shared/`.

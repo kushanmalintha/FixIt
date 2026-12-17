@@ -16,7 +16,7 @@ Android web app (PWA) ───┘                                  (holds keys 
 | --- | --- | --- |
 | Proxy | Cloudflare Worker, JavaScript, deployed with Wrangler | Checks the secret and text size, builds the prompt, tries providers in order, serves the Android web app |
 | Extension | Manifest V3, plain JavaScript, HTML, CSS | Menu, shortcut, replaces text in place, review panel, settings page |
-| Android app | PWA with service worker and Web Share Target | Receives shared text, review screen, Copy button |
+| Android app | PWA with service worker and Web Share Target | Receives shared text, review screen, Copy and Share buttons |
 | Shared logic | Plain JavaScript | Word-level diff, paragraph splitting, last-50 result cache |
 
 No framework, no bundler, no database.
@@ -47,6 +47,22 @@ An extension can only load files inside its own folder, so `shared/` is copied i
 | `shared/` | Copy of the shared scripts, since an extension can only load files from its own folder. |
 
 How a fix starts: the menu click or shortcut makes the background script inject the content script into the page, ask each frame whether it holds a selection, and start the fix in the one that does (preferring the focused frame). If nothing is selected, a short hint panel appears. On pages the browser protects, the toolbar icon shows a red "!" for a few seconds.
+
+## Android web app
+
+All files are in `worker/public/` and are served by the Worker's static-assets binding.
+
+| File | Role |
+| --- | --- |
+| `index.html` | Two screens in one page: the main screen (text box, Fix grammar, Paste, Clear, result) and settings (shared secret, Test connection, clear saved results, privacy note). The address `#settings` shows the settings screen. |
+| `app.js` | Stores the secret in `localStorage`, runs a fix (check, chunk, cache, `POST /fix`, rejoin), shows the review, Copy and Share, picks up shared text, and registers the service worker. The proxy address is the page's own address. |
+| `app.css`, `panel.css` | Layout for phones, and the shared panel and review styles (copy of `extension/panel.css`). |
+| `sw.js` | Receives the Share menu's POST at `/share-target`, keeps the text in the `fixit-share` cache and redirects to `/?shared=1`. Caches the app files and serves them network first, with the cache as fallback when offline. Never touches `/fix` or `/ping`. |
+| `manifest.json` | Name, colors, icons, standalone display, and the `share_target` entry that puts FixIt in the Share menu. |
+| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | App icons. |
+| `shared/` | Copy of the shared scripts (`chunk`, `diff`, `cache`, `ui`). |
+
+Share flow: Android Share menu, then `POST /share-target`, then the service worker stores the text and redirects to `/?shared=1`, then `app.js` reads and removes the stored text, fills the box and cleans the address. The user taps Fix grammar.
 
 ## Request flow
 
