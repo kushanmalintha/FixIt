@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "FixIt",
+  "version": "1.0.0",
+  "description": "Fix grammar, spelling and punctuation in selected text.",
+  "minimum_chrome_version": "102",
+  "permissions": ["contextMenus", "activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "FixIt: paste text to fix",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "fix-selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "Fix grammar in the selected text"
+    }
+  }
+}

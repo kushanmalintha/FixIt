@@ -11,11 +11,12 @@ Last updated: 2026-12-17
 - Worker proxy written: `worker/src/index.js`, `worker/wrangler.toml`, placeholder `worker/public/index.html`. Checked with a mocked run only (no real API calls, since no keys are available to the builder).
 - Shared logic written: `shared/chunk.js`, `shared/diff.js`, `shared/cache.js`. Checked with temporary scripts (not committed): chunks always rejoin to the original, the diff reconstructs both texts for any mix of accepted and rejected changes, and the cache keeps 50 entries.
 
+- Chrome and Edge extension written in `extension/` (manifest, background, content script, panel styles, toolbar popup, settings page), with a copy of `shared/`. Added `shared/ui.js` (review display, copy, error messages), which the extension and the Android app both use. Checked with temporary mocked scripts (not committed): the background logic, the page panel in a simulated page, and frame picking. It has not been run in a real browser yet.
+
 ## Next
 
-1. Chrome and Edge extension. Includes copying `shared/` into the extension folder, since an extension can only load files inside its own folder.
-2. Android web app, served from the Worker (replaces the placeholder `worker/public/index.html`). Includes copying `shared/` into `worker/public/shared/`.
-3. A small sync script so the copies of `shared/` never drift from the originals.
+1. Android web app, served from the Worker (replaces the placeholder `worker/public/index.html`). Includes copying `shared/` into `worker/public/shared/` and an `extension/panel.css` copy for styling.
+2. A small sync script so the copies of `shared/` never drift from the originals. Until then, after editing a file in `shared/`, copy it into `extension/shared/` by hand.
 4. README setup steps and troubleshooting.
 5. End-of-build guidance with the owner (see below).
 
@@ -42,7 +43,7 @@ When the application is finished, walk the owner through these steps in order, w
 4. `wrangler deploy`. Note the `https://fixit.<account>.workers.dev` address it prints.
 5. Set the secrets, one at a time. Each command asks for the value in the terminal, so nothing is pasted into chat: `wrangler secret put APP_SECRET`, `wrangler secret put GROQ_API_KEY`, `wrangler secret put GEMINI_API_KEY`.
 6. Check the proxy: `GET /ping` with the secret should return `{"ok":true}`, then one `POST /fix` with a short sentence containing a mistake.
-7. Laptop: open `chrome://extensions` or `edge://extensions`, turn on Developer mode, choose Load unpacked, pick the `extension` folder, then enter the Worker URL and secret in the extension's settings.
+7. Laptop: open `chrome://extensions` or `edge://extensions`, turn on Developer mode, choose Load unpacked, pick the `extension` folder. The settings page opens on its own after install: enter the Worker URL and secret, choose Save and accept the permission prompt, then choose Test connection.
 8. Android: open the Worker URL in Chrome, choose Install app, enter the secret once, then try Share from another app.
 9. Run through the acceptance tests in [spec.md](spec.md) together. Note any failures here and fix them.
 
@@ -51,3 +52,9 @@ When the application is finished, walk the owner through these steps in order, w
 - Keys and the shared secret are never committed or shared in chat. They are set in Cloudflare with `wrangler secret put`.
 - Groq's free limits reportedly dropped to 100 requests per model per day on 14 December 2026. Confirm on the owner's own limits page.
 - Unverified assumptions to watch during testing: Groq accepting `reasoning_effort: "low"` for gpt-oss models (the Worker retries without it on a 400), and Gemini's OpenAI-style endpoint path.
+- Extension things to watch during testing, because they could only be simulated here:
+  - The first time the shortcut or menu is used on a page inside an iframe from another site, injection may be refused. The menu click falls back to the clicked frame.
+  - Replacing text in rich-text editors uses typing-style insertion. Editors drawn on a canvas (such as Google Docs) cannot be changed this way, so use Copy there.
+  - Alt+Shift+G may clash with another extension's shortcut. It can be changed on the browser's shortcuts page.
+  - After Save or Test connection in settings, the browser shows a permission prompt for the proxy address. This is expected.
+  - If the extension is reloaded while a page is open, reload that page before using FixIt on it.

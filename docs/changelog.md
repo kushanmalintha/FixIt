@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-17 (fourth commit)
+
+- Added the Chrome and Edge extension in `extension/`: `manifest.json`, `background.js`, `content.js`, `panel.css`, `popup.html`, `popup.js`, `options.html`, `options.js`, and a copy of the shared files in `extension/shared/`.
+- Added `shared/ui.js`: the review display, copy helper and error messages, used by the extension and, later, the Android app.
+- Updated `docs/status.md`, `docs/decisions.md`, `docs/architecture.md`, `docs/spec.md` and `README.md`.
+
 ## 2026-12-17 (third commit)
 
 - Added shared logic: `shared/chunk.js`, `shared/diff.js`, `shared/cache.js`.

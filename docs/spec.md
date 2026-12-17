@@ -203,9 +203,10 @@ fixit/
   worker/       src/index.js, wrangler.toml
                 public/  index.html, app.js, manifest, service worker, icons  (Android web app)
   extension/    manifest.json, background.js, content.js, panel.css,
-                popup.html, options.html, options.js
+                popup.html, popup.js, options.html, options.js,
+                shared/  (copy of the shared scripts)
   shared/       diff.js (word-level changes), chunk.js (paragraph splitting),
-                cache.js (last 50 results)
+                cache.js (last 50 results), ui.js (review display, copy, error messages)
   docs/         project documents
   README.md     setup steps, shortcuts, troubleshooting
 ```

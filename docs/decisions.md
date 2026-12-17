@@ -28,3 +28,12 @@ Newest first. Each entry says what was decided and why.
 | Above 6 million comparison cells the diff shows the middle as one change | Protects phones from slow or memory-heavy comparisons on heavily rewritten text |
 | The cache compares the exact original text and keeps the 50 most recently used results | Simple and safe. A storage error never breaks a fix. |
 | The cache stores both the original and corrected text on the device | Needed to match repeat requests. Users can clear it in settings. |
+| The extension injects its content script only when the user starts a fix, using the active-tab permission | No "read all websites" permission, so installing is less alarming and nothing runs on pages the user did not ask about |
+| The proxy address is an optional permission, requested when the user saves settings | The extension can only reach the one address the user entered |
+| All network calls to the proxy are made by the background script, not the page | Page security rules (CORS) cannot block them, and the secret never enters the page |
+| The probe step picks the frame that holds the selection, preferring the focused one | Works for selections inside iframes and rich editors, and only one panel opens |
+| The page panel lives in a closed shadow root with a constructed style sheet | Page styles cannot break it, and a page's content security policy cannot block its styling |
+| Undo uses the browser's own undo while the page has not been edited since, with a direct fallback for fields | Keeps Ctrl+Z working and avoids undoing the wrong thing after the user types |
+| Password fields are never read | Privacy |
+| A new shared file `shared/ui.js` holds the review display, copy and error messages | The extension panel, the popup and the Android app need identical behavior, so it is written once |
+| No icons in v1 | The browser shows a default letter icon. Icons can be added as polish. |

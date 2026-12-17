@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FixIt settings</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body class="fi-page">
+  <main class="fi-settings">
+    <h1>FixIt settings</h1>
+
+    <section>
+      <h2>Connection</h2>
+      <label for="proxyUrl">Proxy address</label>
+      <input id="proxyUrl" type="url" placeholder="https://fixit.your-name.workers.dev" autocomplete="off" spellcheck="false">
+      <label for="secret">Shared secret</label>
+      <input id="secret" type="password" autocomplete="off" spellcheck="false">
+      <label class="fi-check"><input id="show" type="checkbox"> Show secret</label>
+      <div class="fi-row">
+        <button id="save" class="fi-btn primary" type="button">Save</button>
+        <button id="test" class="fi-btn" type="button">Test connection</button>
+      </div>
+      <div id="status" class="fi-msg" role="status"></div>
+    </section>
+
+    <section>
+      <h2>Shortcut</h2>
+      <p>Current shortcut: <strong id="shortcut">...</strong></p>
+      <button id="change-shortcut" class="fi-btn" type="button">Change shortcut</button>
+    </section>
+
+    <section>
+      <h2>Saved results</h2>
+      <p>FixIt remembers your last 50 fixes on this device, so fixing the same text again is instant and uses no free quota.</p>
+      <button id="clear" class="fi-btn" type="button">Clear saved results</button>
+      <div id="clear-status" class="fi-msg" role="status"></div>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <p>Selected text is sent to your FixIt proxy, which passes it to Groq, and to Google when the backup service is used. Google's free tier may use inputs to improve its products. Do not use FixIt on passwords, financial details or confidential documents.</p>
+    </section>
+  </main>
+
+  <script src="options.js"></script>
+</body>
+</html>

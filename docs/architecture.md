@@ -30,8 +30,23 @@ Three plain scripts in `shared/`. Each attaches itself to a global `FixIt` objec
 | `chunk.js` | `FixIt.chunk` | `splitIntoChunks(text)` splits at paragraph ends, then sentence ends, then words, and joining the chunks always gives the original text back. `edges(chunk)` separates leading and trailing whitespace so it can be restored after the fix. `checkInput(text)` returns `"empty"`, `"too_short"` or `null`. `isShortText(text)` is true for one or two sentences, which get the one-click fix. |
 | `diff.js` | `FixIt.diff` | `diffText(original, corrected)` returns segments, each `equal` or a `change` with an id, the removed words and the added words. `applyChoices(segments, accepted)` builds the final text from the accepted change ids. |
 | `cache.js` | `FixIt.cache` | `createCache(storage)` with `get`, `set`, `size` and `clear`, keeping the last 50 results. Storage adapters: `chromeStorageAdapter()` for the extension and `localStorageAdapter()` for the web app. |
+| `ui.js` | `FixIt.ui` | `createReview(segments)` builds the list of changes where a click keeps the original words, with `getText()` and `setAll(true)`. `copyText(text)` copies to the clipboard. `errorInfo(code)` gives the message and whether to offer Retry or Open settings. Text is always inserted as plain text, never as HTML. Styles are in `extension/panel.css`. |
 
 An extension can only load files inside its own folder, so `shared/` is copied into `extension/shared/` and `worker/public/shared/` when those apps are built. A sync script keeps the copies identical to the originals.
+
+## Extension
+
+| File | Role |
+| --- | --- |
+| `manifest.json` | Manifest V3. Permissions: context menus, active tab, scripting, storage. Optional access to the proxy address, requested when settings are saved. Command `fix-selection` on Alt+Shift+G. |
+| `background.js` | Service worker. Adds the right-click item, listens for the shortcut, injects the content script on demand, and does the work of a fix: validates, splits into chunks, asks the proxy, uses the cache, rejoins chunks with their original whitespace. Also answers the settings page's connection test. |
+| `content.js` | Reads the selection (text field, editable area, plain page text, or password field, which is refused). Shows the panel in a closed shadow root. Replaces text with typing-style insertion so Ctrl+Z works, and offers Undo for 8 seconds. |
+| `panel.css` | Styles for the panel, popup and settings page, with a dark mode. |
+| `popup.html`, `popup.js` | Toolbar button: paste box, review of changes, Copy. |
+| `options.html`, `options.js` | Settings: proxy address and secret, Save and Test connection, shortcut display, clear saved results, privacy note. |
+| `shared/` | Copy of the shared scripts, since an extension can only load files from its own folder. |
+
+How a fix starts: the menu click or shortcut makes the background script inject the content script into the page, ask each frame whether it holds a selection, and start the fix in the one that does (preferring the focused frame). If nothing is selected, a short hint panel appears. On pages the browser protects, the toolbar icon shows a red "!" for a few seconds.
 
 ## Request flow
 

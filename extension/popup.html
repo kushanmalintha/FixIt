@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FixIt</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body class="fi-page fi-popup">
+  <h1>FixIt</h1>
+  <textarea id="input" placeholder="Paste text to fix" spellcheck="false" autofocus></textarea>
+  <div class="fi-row">
+    <button id="fix" class="fi-btn primary" type="button">Fix grammar</button>
+    <button id="settings" class="fi-btn" type="button">Settings</button>
+  </div>
+  <div id="status" class="fi-msg" role="status"></div>
+  <div id="result"></div>
+
+  <script src="shared/chunk.js"></script>
+  <script src="shared/diff.js"></script>
+  <script src="shared/ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
