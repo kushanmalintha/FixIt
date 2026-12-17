@@ -65,8 +65,9 @@
 
     const parts = [diff.changes + (diff.changes === 1 ? " change." : " changes.")];
     parts.push("Click a change to keep your original words.");
-    if (reply.usedBackup) parts.push("Fixed with backup service.");
-    setStatus(parts.join(" "), "fi-note");
+    const notes = FixIt.ui.statusNotes(reply);
+    for (const note of notes) parts.push(note.text);
+    setStatus(parts.join(" "), "fi-note" + (notes.some((note) => note.warn) ? " fi-warn" : ""));
 
     const review = FixIt.ui.createReview(diff.segments);
     const row = document.createElement("div");

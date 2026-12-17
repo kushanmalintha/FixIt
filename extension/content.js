@@ -330,9 +330,16 @@
     setContent(p, [line(info.message, "fi-msg fi-error")], buttons);
   }
 
-  function showApplied(css, target, p, applied, original, newText, usedBackup) {
+  // Adds the small lines under a result: backup service used, and the daily allowance left.
+  function addNotes(nodes, info) {
+    for (const note of FixIt.ui.statusNotes(info)) {
+      nodes.push(line(note.text, "fi-note" + (note.warn ? " fi-warn" : "")));
+    }
+  }
+
+  function showApplied(css, target, p, applied, original, newText, info) {
     const nodes = [line("Fixed.", "fi-msg fi-ok")];
-    if (usedBackup) nodes.push(line("Fixed with backup service.", "fi-note"));
+    addNotes(nodes, info);
 
     const buttons = [
       {
@@ -356,7 +363,7 @@
     autoClose(p, UNDO_MS);
   }
 
-  function showReview(css, target, p, diff, usedBackup, notice) {
+  function showReview(css, target, p, diff, info, notice) {
     const review = FixIt.ui.createReview(diff.segments);
     const canReplace = target.kind !== "readonly";
 
@@ -369,7 +376,7 @@
         "fi-note"
       )
     );
-    if (usedBackup) nodes.push(line("Fixed with backup service.", "fi-note"));
+    addNotes(nodes, info);
     nodes.push(review.element);
 
     const buttons = [];
@@ -381,10 +388,10 @@
           const finalText = review.getText();
           const applied = applyText(target, finalText);
           if (applied.ok) {
-            showApplied(css, target, p, applied, target.text, finalText, usedBackup);
+            showApplied(css, target, p, applied, target.text, finalText, info);
           } else {
             FixIt.ui.copyText(finalText);
-            showReview(css, target, p, diff, usedBackup, "The text changed, so it could not be replaced. The fixed text was copied instead.");
+            showReview(css, target, p, diff, info, "The text changed, so it could not be replaced. The fixed text was copied instead.");
           }
         },
       });
@@ -418,11 +425,11 @@
     if (target.kind !== "readonly" && FixIt.chunk.isShortText(target.text)) {
       const applied = applyText(target, result.text);
       if (applied.ok) {
-        return showApplied(css, target, p, applied, target.text, result.text, result.usedBackup);
+        return showApplied(css, target, p, applied, target.text, result.text, result);
       }
-      return showReview(css, target, p, diff, result.usedBackup, "The text changed, so it could not be replaced. Copy the result instead.");
+      return showReview(css, target, p, diff, result, "The text changed, so it could not be replaced. Copy the result instead.");
     }
-    showReview(css, target, p, diff, result.usedBackup);
+    showReview(css, target, p, diff, result);
   }
 
   function run(css, target) {

@@ -11,6 +11,7 @@
   "use strict";
 
   const SECRET_KEY = "fixit_secret";
+  const QUOTA_KEY = "fixit_quota";
   const SHARE_CACHE = "fixit-share"; // must match sw.js
   const SHARE_KEY = "/__shared"; // must match sw.js
   const REQUEST_TIMEOUT_MS = 45000; // the proxy may try four providers, 8 seconds each
@@ -42,6 +43,22 @@
     }
   }
 
+  function loadSavedQuota() {
+    try {
+      return FixIt.ui.freshQuota(JSON.parse(localStorage.getItem(QUOTA_KEY)));
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveQuota(quota) {
+    try {
+      localStorage.setItem(QUOTA_KEY, JSON.stringify({ ...quota, at: Date.now() }));
+    } catch (error) {
+      // Not worth failing a fix over.
+    }
+  }
+
   // ---------------------------------------------------------------- talking to the proxy
 
   async function callProxy(secret, text) {
@@ -65,7 +82,12 @@
       try {
         const data = await response.json();
         if (typeof data.text === "string" && data.text.trim()) {
-          return { text: data.text, provider: data.provider, model: data.model };
+          return {
+            text: data.text,
+            provider: data.provider,
+            model: data.model,
+            quota: FixIt.ui.cleanQuota(data.quota),
+          };
         }
       } catch (error) {
         // Fall through to the provider error.
@@ -90,6 +112,8 @@
     const chunks = FixIt.chunk.splitIntoChunks(text);
     const parts = [];
     let usedBackup = false;
+    let quota = null; // from the last fresh Groq answer in this fix
+    let freshCalls = 0;
 
     // Chunks go one after another. Each success is remembered, so a retry skips finished chunks.
     for (let i = 0; i < chunks.length; i++) {
@@ -104,12 +128,21 @@
       if (!reply) {
         reply = await callProxy(secret, body);
         if (reply.error) return { ok: false, error: reply.error };
-        await cache.set(body, reply);
+        freshCalls++;
+        quota = reply.provider === "groq" ? reply.quota || null : null;
+        // The allowance changes with every request, so it is not kept with the saved result.
+        await cache.set(body, { text: reply.text, provider: reply.provider, model: reply.model });
       }
       if (reply.provider === "gemini") usedBackup = true;
       parts.push(lead + reply.text.trim() + trail);
     }
-    return { ok: true, text: parts.join(""), usedBackup };
+    // A fix answered from saved results used no allowance, so the last known number still holds.
+    if (freshCalls > 0) {
+      if (quota) saveQuota(quota);
+    } else {
+      quota = loadSavedQuota();
+    }
+    return { ok: true, text: parts.join(""), usedBackup, quota };
   }
 
   // ---------------------------------------------------------------- main screen
@@ -153,8 +186,9 @@
 
     const parts = [diff.changes + (diff.changes === 1 ? " change." : " changes.")];
     parts.push("Tap a change to keep your original words.");
-    if (reply.usedBackup) parts.push("Fixed with backup service.");
-    setStatus(parts.join(" "), "fi-note");
+    const notes = FixIt.ui.statusNotes(reply);
+    for (const note of notes) parts.push(note.text);
+    setStatus(parts.join(" "), "fi-note" + (notes.some((note) => note.warn) ? " fi-warn" : ""));
 
     const review = FixIt.ui.createReview(diff.segments);
     result.appendChild(review.element);

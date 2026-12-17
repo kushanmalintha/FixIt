@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-17 (eighth commit)
+
+- Added the daily allowance display. `worker/src/index.js` returns `quota` from Groq's rate-limit headers. `shared/ui.js` gained `quotaNote`, `statusNotes`, `freshQuota` and `cleanQuota`. The extension's `background.js`, `content.js` and `popup.js` and the Android `app.js` show "About N of M fixes left today". Copies of `shared/ui.js` re-synced.
+- Updated `docs/spec.md`, `docs/architecture.md`, `docs/decisions.md` and `docs/status.md`.
+
 ## 2026-12-17 (seventh commit)
 
 - Wrote the README setup steps (tools, keys, shared secret, deploy, extension, Android app, updating) and a troubleshooting table.

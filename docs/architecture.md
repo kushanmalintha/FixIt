@@ -41,7 +41,7 @@ Three plain scripts in `shared/`. Each attaches itself to a global `FixIt` objec
 | `chunk.js` | `FixIt.chunk` | `splitIntoChunks(text)` splits at paragraph ends, then sentence ends, then words, and joining the chunks always gives the original text back. `edges(chunk)` separates leading and trailing whitespace so it can be restored after the fix. `checkInput(text)` returns `"empty"`, `"too_short"` or `null`. `isShortText(text)` is true for one or two sentences, which get the one-click fix. |
 | `diff.js` | `FixIt.diff` | `diffText(original, corrected)` returns segments, each `equal` or a `change` with an id, the removed words and the added words. `applyChoices(segments, accepted)` builds the final text from the accepted change ids. |
 | `cache.js` | `FixIt.cache` | `createCache(storage)` with `get`, `set`, `size` and `clear`, keeping the last 50 results. Storage adapters: `chromeStorageAdapter()` for the extension and `localStorageAdapter()` for the web app. |
-| `ui.js` | `FixIt.ui` | `createReview(segments)` builds the list of changes where a click keeps the original words, with `getText()` and `setAll(true)`. `copyText(text)` copies to the clipboard. `errorInfo(code)` gives the message and whether to offer Retry or Open settings. Text is always inserted as plain text, never as HTML. Styles are in `extension/panel.css`. |
+| `ui.js` | `FixIt.ui` | `createReview(segments)` builds the list of changes where a click keeps the original words, with `getText()` and `setAll(true)`. `copyText(text)` copies to the clipboard. `statusNotes({usedBackup, quota})` gives the small lines under a result (backup used, daily allowance left), `quotaNote`, `freshQuota` and `cleanQuota` support it. `errorInfo(code)` gives the message and whether to offer Retry or Open settings. Text is always inserted as plain text, never as HTML. Styles are in `extension/panel.css`. |
 
 An extension can only load files inside its own folder, so `shared/` is copied into `extension/shared/` and `worker/public/shared/` when those apps are built. A sync script keeps the copies identical to the originals.
 
@@ -74,6 +74,10 @@ All files are in `worker/public/` and are served by the Worker's static-assets b
 | `shared/` | Copy of the shared scripts (`chunk`, `diff`, `cache`, `ui`). |
 
 Share flow: Android Share menu, then `POST /share-target`, then the service worker stores the text and redirects to `/?shared=1`, then `app.js` reads and removes the stored text, fills the box and cleans the address. The user taps Fix grammar.
+
+## Daily allowance display
+
+Groq answers every request with the headers `x-ratelimit-limit-requests` and `x-ratelimit-remaining-requests`, its daily request allowance for the model that answered. The Worker copies both into a `quota` field of the `/fix` reply, only when Groq answered. The extension's background script and the Android app keep the last number (with a timestamp, trusted for 24 hours) in their own storage and pass it to `FixIt.ui.statusNotes`. The saved results never include the number, since it changes with every request. No counter, database or extra Cloudflare service is used.
 
 ## Request flow
 

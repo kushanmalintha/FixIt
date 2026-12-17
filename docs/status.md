@@ -17,6 +17,8 @@ Last updated: 2026-12-17
 
 - README setup steps and troubleshooting written: tools, keys, secret, deploy, extension and Android install, updating, and a table of messages and fixes. Commands were written from the code and Cloudflare's documented behavior, and have not been run against a real account.
 
+- Daily allowance display added: the Worker passes Groq's daily request allowance (`quota`) in the `/fix` reply, and the extension panel, popup and Android app show "About N of M fixes left today". Checked with temporary mocked scripts (not committed): header passthrough and edge cases, wording and warning level, the 24-hour rule, saved results, Gemini answering, long text, and the Android app. The extension panel's display was checked only by reading the code and a syntax check.
+
 ## Next
 
 1. End-of-build guidance with the owner (see below). All code steps are done.
@@ -54,7 +56,7 @@ When the application is finished, walk the owner through these steps in order, w
 
 - Keys and the shared secret are never committed or shared in chat. They are set in Cloudflare with `wrangler secret put`.
 - Groq's free limits reportedly dropped to 100 requests per model per day on 14 December 2026. Confirm on the owner's own limits page.
-- Unverified assumptions to watch during testing: Groq accepting `reasoning_effort: "low"` for gpt-oss models (the Worker retries without it on a 400), and Gemini's OpenAI-style endpoint path.
+- Unverified assumptions to watch during testing: the Groq header names for the daily allowance (`x-ratelimit-limit-requests` and `x-ratelimit-remaining-requests`; if the line never appears after a fix, check them with `curl -i` against Groq), Groq accepting `reasoning_effort: "low"` for gpt-oss models (the Worker retries without it on a 400), and Gemini's OpenAI-style endpoint path.
 - Extension things to watch during testing, because they could only be simulated here:
   - The first time the shortcut or menu is used on a page inside an iframe from another site, injection may be refused. The menu click falls back to the clicked frame.
   - Replacing text in rich-text editors uses typing-style insertion. Editors drawn on a canvas (such as Google Docs) cannot be changed this way, so use Copy there.

@@ -151,7 +151,50 @@
     return ERRORS[code] || ERRORS.unknown;
   }
 
-  const api = { createReview, copyText, errorInfo };
+  // Words for the daily allowance Groq reports. Returns { text, warn } or null.
+  // `quota` is { remaining, limit }. The count is for the model that answered, so it is a floor:
+  // the proxy falls back to other models with their own allowances.
+  function quotaNote(quota) {
+    if (!quota || !Number.isFinite(quota.remaining) || !Number.isFinite(quota.limit) || quota.limit <= 0) {
+      return null;
+    }
+    const remaining = Math.max(0, Math.round(quota.remaining));
+    const limit = Math.round(quota.limit);
+    if (remaining === 0) {
+      return { text: "No fixes left on the main model today. The backup service takes over.", warn: true };
+    }
+    return {
+      text: "About " + remaining + " of " + limit + " fixes left today.",
+      warn: remaining / limit <= 0.1,
+    };
+  }
+
+  // The small lines shown under a result. `info` is { usedBackup, quota }.
+  function statusNotes(info) {
+    const notes = [];
+    if (info && info.usedBackup) notes.push({ text: "Fixed with backup service.", warn: false });
+    const quota = quotaNote(info && info.quota);
+    if (quota) notes.push(quota);
+    return notes;
+  }
+
+  // A saved allowance is only trusted for a day. Returns { remaining, limit } or null.
+  const QUOTA_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+  function freshQuota(saved, now) {
+    if (!saved || !Number.isFinite(saved.at)) return null;
+    const age = (now === undefined ? Date.now() : now) - saved.at;
+    if (age < 0 || age > QUOTA_MAX_AGE_MS) return null;
+    return { remaining: saved.remaining, limit: saved.limit };
+  }
+
+  // Checks a quota object from the proxy. Returns { remaining, limit } or null.
+  function cleanQuota(quota) {
+    if (!quota || !Number.isFinite(quota.remaining) || !Number.isFinite(quota.limit)) return null;
+    if (quota.limit <= 0 || quota.remaining < 0) return null;
+    return { remaining: quota.remaining, limit: quota.limit };
+  }
+
+  const api = { createReview, copyText, errorInfo, quotaNote, statusNotes, freshQuota, cleanQuota };
 
   root.FixIt = root.FixIt || {};
   root.FixIt.ui = api;

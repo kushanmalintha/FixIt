@@ -5,7 +5,7 @@
 // - Does the real work of a fix: checks the text, splits it into chunks, asks the proxy,
 //   remembers results, and puts the chunks back together.
 
-importScripts("shared/chunk.js", "shared/cache.js");
+importScripts("shared/chunk.js", "shared/cache.js", "shared/ui.js");
 
 const MENU_ID = "fixit-fix";
 const INJECT_FILES = ["shared/chunk.js", "shared/diff.js", "shared/ui.js", "content.js"];
@@ -159,6 +159,8 @@ async function fixText(text) {
 
   const parts = [];
   let usedBackup = false;
+  let quota = null; // from the last fresh Groq answer in this fix
+  let freshCalls = 0;
 
   // Chunks go one after another. Each success is remembered, so a retry skips finished chunks.
   for (const chunk of FixIt.chunk.splitIntoChunks(text)) {
@@ -172,13 +174,24 @@ async function fixText(text) {
     if (!result) {
       result = await callProxy(settings, body);
       if (result.error) return { ok: false, error: result.error };
-      await cache.set(body, result);
+      freshCalls++;
+      quota = result.provider === "groq" ? result.quota || null : null;
+      // The allowance changes with every request, so it is not kept with the saved result.
+      await cache.set(body, { text: result.text, provider: result.provider, model: result.model });
     }
     if (result.provider === "gemini") usedBackup = true;
     parts.push(lead + result.text.trim() + trail);
   }
 
-  return { ok: true, text: parts.join(""), usedBackup };
+  // A fix answered from saved results used no allowance, so the last known number still holds.
+  if (freshCalls > 0) {
+    if (quota) await chrome.storage.local.set({ quota: { ...quota, at: Date.now() } }).catch(() => {});
+  } else {
+    const saved = await chrome.storage.local.get("quota").catch(() => ({}));
+    quota = FixIt.ui.freshQuota(saved && saved.quota);
+  }
+
+  return { ok: true, text: parts.join(""), usedBackup, quota };
 }
 
 async function callProxy(settings, text) {
@@ -208,7 +221,12 @@ async function callProxy(settings, text) {
     try {
       const data = await response.json();
       if (typeof data.text === "string" && data.text.trim()) {
-        return { text: data.text, provider: data.provider, model: data.model };
+        return {
+          text: data.text,
+          provider: data.provider,
+          model: data.model,
+          quota: FixIt.ui.cleanQuota(data.quota),
+        };
       }
     } catch {
       // Fall through to the provider error.

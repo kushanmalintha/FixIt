@@ -1,6 +1,7 @@
 // FixIt proxy (Cloudflare Worker).
 //
-//   POST /fix   { "text": "..." }  ->  { "text": "...", "provider": "...", "model": "..." }
+//   POST /fix   { "text": "..." }  ->  { "text": "...", "provider": "...", "model": "...", "quota": { "remaining": 72, "limit": 100 } }
+//                                      ("quota" is only present when Groq answered and reported its daily allowance)
 //   GET  /ping                     ->  { "ok": true }   (checks the shared secret, uses no AI quota)
 //   anything else                  ->  the Android web app in ./public
 //
@@ -96,7 +97,9 @@ async function handleFix(request, env) {
   for (const entry of chain) {
     const result = await callProvider(entry, env, text);
     if (result.ok) {
-      return json(200, { text: result.text, provider: entry.provider, model: entry.model });
+      const reply = { text: result.text, provider: entry.provider, model: entry.model };
+      if (entry.provider === "groq" && result.quota) reply.quota = result.quota;
+      return json(200, reply);
     }
     failures.push(result.status);
   }
@@ -172,12 +175,22 @@ async function send(url, apiKey, payload) {
     if (typeof out !== "string" || !out.trim()) {
       return { ok: false, status: 0 };
     }
-    return { ok: true, text: out };
+    return { ok: true, text: out, quota: readQuota(response.headers) };
   } catch {
     return { ok: false, status: 0 };
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Groq reports the daily request allowance in its response headers. Gemini sends nothing like it.
+// Returns { remaining, limit } or null when the headers are missing or not plain numbers.
+function readQuota(headers) {
+  const limit = Number(headers.get("x-ratelimit-limit-requests"));
+  const remaining = Number(headers.get("x-ratelimit-remaining-requests"));
+  if (!headers.get("x-ratelimit-limit-requests") || !headers.get("x-ratelimit-remaining-requests")) return null;
+  if (!Number.isFinite(limit) || !Number.isFinite(remaining) || limit <= 0 || remaining < 0) return null;
+  return { remaining: Math.min(remaining, limit), limit };
 }
 
 // Compares two strings without stopping at the first difference.

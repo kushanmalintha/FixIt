@@ -37,6 +37,9 @@ Newest first. Each entry says what was decided and why.
 | Password fields are never read | Privacy |
 | A new shared file `shared/ui.js` holds the review display, copy and error messages | The extension panel, the popup and the Android app need identical behavior, so it is written once |
 | No icons in v1 for the extension | The browser shows a default letter icon. Icons can be added as polish. |
+| The daily allowance is read from Groq's response headers and passed to the apps, not counted by the Worker | No database or extra Cloudflare service, and the number is Groq's own. It is for the model that answered, so it understates the total, and nothing is shown when Gemini answers. Header names are from Groq's documentation and unverified until the first real request. |
+| The last known allowance is kept for 24 hours, and not stored with saved results | Fixes answered from saved results use no allowance, so the last number still holds. Groq's daily reset makes older numbers misleading. |
+| The Worker forwards `quota` only for Groq | Another provider's rate-limit headers would mean something different |
 | One plain Node script, `scripts/sync.js`, keeps the copies in step, and the originals are the only files edited | An extension and a Worker's static files can only load files from their own folders, and there is no build step. A script with a `--check` mode makes drift easy to catch. |
 | The Android app repeats the fix steps from `extension/background.js` in `worker/public/app.js` | The two run in different places (page versus extension background) with different storage and error paths. Keep them in step when changing either. |
 | The Share target uses POST, and the service worker hands the shared text to the page through the Cache API | A POST cannot be read by a static page. The service worker catches it, stores the text, and redirects to `/?shared=1`. Nothing is sent to the proxy until the user taps Fix. |
