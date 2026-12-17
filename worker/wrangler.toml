@@ -1,0 +1,17 @@
+name = "fixit"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# The Android web app. The Worker serves these files for every path except /fix and /ping.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Providers are tried in this order. Format: provider:model
+# Change the Gemini model here (the exact name from Google AI Studio), then run `wrangler deploy`.
+# Entries still starting with REPLACE_WITH, or whose API key secret is missing, are skipped.
+#
+# Secrets are NOT stored here. Set them with `wrangler secret put`:
+#   APP_SECRET, GROQ_API_KEY, GEMINI_API_KEY
+[vars]
+MODEL_CHAIN = "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,groq:qwen/qwen3.8-27b,gemini:REPLACE_WITH_GEMINI_FLASH_MODEL"

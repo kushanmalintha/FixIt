@@ -49,7 +49,8 @@ The proxy is one Cloudflare Worker with one action: take text, return corrected 
 | Required header | `x-app-secret`, must equal the `APP_SECRET` secret |
 | Request body | `{"text": "..."}`, at most 6,000 characters |
 | Success (200) | `{"text": "corrected", "provider": "groq", "model": "..."}` |
-| Errors | 400 empty text, 401 wrong secret, 413 too long, 429 all providers out of quota, 502 provider failure |
+| Errors | 400 empty text or bad JSON, 401 wrong secret, 405 wrong method, 413 too long, 429 every provider out of quota, 500 proxy not configured, 502 provider failure |
+| Connection check | `GET /ping` with the same header returns `{"ok": true}` and uses no AI quota. The Test connection buttons use it. |
 | Also serves | `GET /` returns the Android web app |
 
 **Provider order**

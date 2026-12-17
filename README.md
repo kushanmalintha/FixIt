@@ -10,7 +10,7 @@ FixIt corrects grammar, spelling and punctuation in selected text. It runs on Ch
 
 ## Status
 
-Planning is done and the specification is in [docs/spec.md](docs/spec.md). Application code has not been written yet. See [docs/status.md](docs/status.md) for what is done and what is next.
+Planning is done and the specification is in [docs/spec.md](docs/spec.md). The Worker proxy is written. The browser extension and the Android web app are next. See [docs/status.md](docs/status.md) for what is done and what is next.
 
 ## Setup
 

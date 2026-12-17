@@ -18,3 +18,7 @@ Newest first. Each entry says what was decided and why.
 | No automated tests are written | The owner tests the finished system by hand |
 | No code change or commit without the owner's approval | Owner's working rule |
 | Model chain lives in config (`MODEL_CHAIN`) | Model names and free limits change often |
+| Chain entries are skipped when their key secret is missing or the model is still a `REPLACE_WITH` placeholder | Lets the Worker run Groq-only, and lets the Gemini model name be filled in at deploy time without a code change |
+| Added `GET /ping` | The apps' Test connection buttons can check the secret without spending any AI quota |
+| Groq gpt-oss models are called with `reasoning_effort: "low"`, and retried without it on a 400 | Faster replies and fewer free-tier tokens used. The option is unverified, so the retry stops it from breaking the chain. |
+| A 429 is returned only when every provider failed with 429, otherwise 502 | The "daily limit reached" message should only appear when it is true |
