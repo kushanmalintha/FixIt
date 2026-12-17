@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+
+# Build output and logs
+dist/
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
